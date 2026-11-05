@@ -10,5 +10,11 @@ let package = Package(
             path: "Sources/SigmaTimer",
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),
+        .testTarget(
+            name: "SigmaTimerTests",
+            dependencies: ["SigmaTimer"],
+            path: "Tests/SigmaTimerTests",
+            swiftSettings: [.swiftLanguageMode(.v6)]
+        ),
     ]
 )

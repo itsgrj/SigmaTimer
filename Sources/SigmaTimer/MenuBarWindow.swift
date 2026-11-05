@@ -14,6 +14,8 @@ struct MenuBarWindow: View {
     /// Digits typed since the window opened.
     @State private var typed = ""
     @FocusState private var hasKeys: Bool
+    /// The window this view sits in, so it can put itself away.
+    @State private var host = WindowHolder()
 
     private var isActive: Bool { model.phase != .idle }
 
@@ -21,8 +23,10 @@ struct MenuBarWindow: View {
         VStack(alignment: .leading, spacing: DS.Space.base) {
             MinuteRuler(value: rulerValue, range: Prefs.rulerRange, isEnabled: !isActive)
             HStack(spacing: DS.Space.tight) {
-                ForEach([preset1, preset2, preset3], id: \.self) { preset in
-                    AppButton(title: "\(preset)m", compact: true) {
+                // Keyed by place, not value: two presets may hold the same length.
+                ForEach(Array([preset1, preset2, preset3].enumerated()), id: \.offset) { _, preset in
+                    // Like the ruler, presets wait while a timer runs rather than replace it.
+                    AppButton(title: "\(preset)m", isEnabled: !isActive, compact: true) {
                         minutes = preset
                         start()
                     }
@@ -56,6 +60,7 @@ struct MenuBarWindow: View {
         .focusable()
         .focusEffectDisabled()
         .focused($hasKeys)
+        .background(WindowReader { host.window = $0 }.frame(width: 0, height: 0))
         .onKeyPress(phases: .down, action: key)
         .onAppear {
             typed = ""
@@ -144,12 +149,10 @@ struct MenuBarWindow: View {
             if let value = Int(typed) { minutes = value }
             return .handled
         }
-        guard press.characters.count == 1, press.characters.allSatisfy(\.isNumber) else { return .ignored }
-        var next = typed + press.characters
-        if let value = Int(next), !Prefs.typedRange.contains(value) { next = press.characters }
-        guard let value = Int(next), Prefs.typedRange.contains(value) else { typed = ""; return .handled }
-        typed = next
-        minutes = value
+        guard press.characters.count == 1, let digit = press.characters.first, digit.isASCII, digit.isNumber
+        else { return .ignored }
+        typed = MinuteEntry.append(digit, to: typed, range: Prefs.typedRange)
+        if let value = Int(typed) { minutes = value }
         return .handled
     }
 
@@ -160,6 +163,40 @@ struct MenuBarWindow: View {
 
     /// Puts the menu bar window away after it has done its job.
     private func close() {
-        NSApp.windows.first { $0.className.contains("MenuBarExtra") && $0.isVisible }?.close()
+        host.window?.close()
+    }
+}
+
+/// Minutes typed a digit at a time: 4, then 5, is 45. A digit that would run past the range
+/// starts a new number; one that can't begin a length (a lone 0) clears what was typed.
+enum MinuteEntry {
+    static func append(_ digit: Character, to typed: String, range: ClosedRange<Int>) -> String {
+        var next = typed + String(digit)
+        if let value = Int(next), !range.contains(value) { next = String(digit) }
+        guard let value = Int(next), range.contains(value) else { return "" }
+        return next
+    }
+}
+
+@MainActor final class WindowHolder { weak var window: NSWindow? }
+
+/// Hands back the AppKit window a SwiftUI view is in, once it is in one.
+struct WindowReader: NSViewRepresentable {
+    let onWindow: @MainActor (NSWindow?) -> Void
+
+    func makeNSView(context: Context) -> NSView { Probe(onWindow: onWindow) }
+    func updateNSView(_ nsView: NSView, context: Context) {}
+
+    private final class Probe: NSView {
+        let onWindow: @MainActor (NSWindow?) -> Void
+        init(onWindow: @escaping @MainActor (NSWindow?) -> Void) {
+            self.onWindow = onWindow
+            super.init(frame: .zero)
+        }
+        required init?(coder: NSCoder) { nil }
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            onWindow(window)
+        }
     }
 }

@@ -3,6 +3,8 @@ SCRATCH  := $(HOME)/Library/Caches/$(EXEC)Build/scratch
 STAGE    := $(HOME)/Library/Caches/$(EXEC)Build
 BUNDLE   := $(STAGE)/$(EXEC).app
 CONTENTS := $(BUNDLE)/Contents
+## debug for `make run`; `make install` builds release.
+CONFIG   ?= debug
 
 ## A stable signature keeps permission grants across rebuilds; ad hoc ("-") is the fallback.
 SIGN_ID := $(shell security find-identity -v -p codesigning 2>/dev/null \
@@ -11,16 +13,25 @@ ifeq ($(strip $(SIGN_ID)),)
 SIGN_ID := -
 endif
 
-.PHONY: all build app run install clean
+.PHONY: all build app run install test clean
 all: app
 
 build:
-	swift build -c debug --scratch-path "$(SCRATCH)"
+	swift build -c $(CONFIG) --scratch-path "$(SCRATCH)"
+
+## With only the Command Line Tools installed, Swift Testing sits off the default search path.
+TEST_FW := /Library/Developer/CommandLineTools/Library/Developer/Frameworks
+TEST_LIB := /Library/Developer/CommandLineTools/Library/Developer/usr/lib
+TEST_FLAGS := $(if $(wildcard $(TEST_FW)/Testing.framework),-Xswiftc -F -Xswiftc $(TEST_FW) -Xlinker -F -Xlinker $(TEST_FW) \
+                -Xlinker -rpath -Xlinker $(TEST_FW) -Xlinker -rpath -Xlinker $(TEST_LIB))
+
+test:
+	swift test --scratch-path "$(SCRATCH)" $(TEST_FLAGS)
 
 app: build
 	@rm -rf "$(BUNDLE)"
 	@mkdir -p "$(CONTENTS)/MacOS" "$(CONTENTS)/Resources"
-	@cp "$(SCRATCH)/debug/$(EXEC)" "$(CONTENTS)/MacOS/$(EXEC)"
+	@cp "$(SCRATCH)/$(CONFIG)/$(EXEC)" "$(CONTENTS)/MacOS/$(EXEC)"
 	@cp Resources/Info.plist "$(CONTENTS)/Info.plist"
 	@cp -R Resources/Fonts "$(CONTENTS)/Resources/Fonts"
 	@cp -R Resources/Icons "$(CONTENTS)/Resources/Icons"
@@ -35,7 +46,8 @@ run: app
 	@pkill -x $(EXEC) 2>/dev/null || true
 	@open "$(BUNDLE)"
 
-install: app
+install:
+	@$(MAKE) app CONFIG=release
 	@pkill -x $(EXEC) 2>/dev/null || true
 	@rm -rf "/Applications/$(EXEC).app"
 	@cp -R "$(BUNDLE)" "/Applications/$(EXEC).app"

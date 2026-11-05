@@ -27,6 +27,7 @@ struct SettingsPage: View {
     @AppStorage(Prefs.presetKeys[1]) private var preset2 = Prefs.defaultPresets[1]
     @AppStorage(Prefs.presetKeys[2]) private var preset3 = Prefs.defaultPresets[2]
     @State private var openAtLogin = SMAppService.mainApp.status == .enabled
+    private let isInstalled = Bundle.main.bundlePath.hasPrefix("/Applications/")
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -65,12 +66,22 @@ struct SettingsPage: View {
             }
             CardDivider()
             HStack(spacing: DS.Space.snug) {
-                TickRow(label: "Open at login", isOn: $openAtLogin)
+                // A login item points at this copy of the app; one in a build cache would vanish.
+                TickRow(label: "Open at login", isOn: $openAtLogin, isEnabled: isInstalled || openAtLogin)
+                    .help(isInstalled ? "" : "Install Sigma Timer in Applications first")
                 Spacer(minLength: 0)
-                Text("Shortcut")
+                // Another app holds the keys; say so rather than show a shortcut that does nothing.
+                if HotKey.failed {
+                    CarbonIcon(name: "warning", size: DS.Control.iconSizeSmall)
+                        .foregroundStyle(DS.Color.inkSecondary)
+                }
+                Text(HotKey.failed ? "Shortcut taken" : "Shortcut")
                     .font(DS.Font.caption)
                     .foregroundStyle(DS.Color.inkSecondary)
+                    .lineLimit(1)
+                    .help(HotKey.failed ? "Another app is using \(HotKey.label)" : "")
                 KeyChip(text: HotKey.label)
+                    .opacity(HotKey.failed ? DS.Border.disabledOpacity : 1)
             }
             .padding(.horizontal, DS.Space.pageSide)
             .padding(.vertical, DS.Space.roomy)

@@ -78,13 +78,19 @@ final class Services {
         }
     }
 
-    /// The on-screen card was switched on or off in Settings.
+    /// The on-screen card was switched on or off in Settings. Only the card follows; an alarm
+    /// that is ringing carries on as it was.
     func widgetPreferenceChanged() {
-        phaseChanged(model.phase)
+        updateCard(for: model.phase)
     }
 
     private func phaseChanged(_ phase: TimerModel.Phase) {
         if ringing != nil { ringing?.cancel(); ringing = nil; Prefs.stopSound() }
+        updateCard(for: phase)
+        if phase == .done { ring() }
+    }
+
+    private func updateCard(for phase: TimerModel.Phase) {
         switch phase {
         case .idle:
             hide()
@@ -93,7 +99,6 @@ final class Services {
         case .done:
             // When time is up the card comes back even if it was switched off.
             show()
-            ring()
         }
     }
 
