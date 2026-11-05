@@ -13,7 +13,7 @@ ifeq ($(strip $(SIGN_ID)),)
 SIGN_ID := -
 endif
 
-.PHONY: all build app run install test clean
+.PHONY: all build app run install dmg test clean
 all: app
 
 build:
@@ -52,6 +52,17 @@ install:
 	@rm -rf "/Applications/$(EXEC).app"
 	@cp -R "$(BUNDLE)" "/Applications/$(EXEC).app"
 	@open "/Applications/$(EXEC).app"
+
+## A disk image for a GitHub release: the app beside a link to Applications.
+DMG := $(STAGE)/$(EXEC).dmg
+dmg:
+	@$(MAKE) app CONFIG=release
+	@rm -rf "$(STAGE)/dmg" "$(DMG)"
+	@mkdir -p "$(STAGE)/dmg"
+	@cp -R "$(BUNDLE)" "$(STAGE)/dmg/"
+	@ln -s /Applications "$(STAGE)/dmg/Applications"
+	@hdiutil create -volname "Sigma Timer" -srcfolder "$(STAGE)/dmg" -ov -format UDZO "$(DMG)" >/dev/null
+	@echo "built $(DMG)"
 
 clean:
 	@rm -rf .build "$(STAGE)"
