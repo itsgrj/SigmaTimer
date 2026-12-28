@@ -131,6 +131,12 @@ tests. More in [CONTRIBUTING.md](CONTRIBUTING.md).
 Bug reports, ideas and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md)
 first, and the [code of conduct](CODE_OF_CONDUCT.md).
 
+## More from me
+
+- [SigmaFlow](https://github.com/itsgrj/SigmaFlow): dictation, meeting notes and replies for the Mac.
+- [Tab Cover](https://github.com/itsgrj/tab-cover): hides any tab behind a cover, unlocked with Touch ID.
+- [Snapfill](https://github.com/itsgrj/Snapfill): fills any web form in one click.
+
 ## License
 
 Sigma Timer is released under the [GNU General Public License v3.0](LICENSE). Geist fonts are
