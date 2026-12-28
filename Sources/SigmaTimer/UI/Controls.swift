@@ -1,33 +1,56 @@
 import SwiftUI
 
 /// The length ruler: one hairline tick a minute and a mark where the length sits. Drag
-/// anywhere on it to set the minutes. While a timer runs it shows the minutes left and
-/// can't be dragged.
+/// anywhere on it to set the minutes. Under the pointer a faint ghost mark shows where a
+/// press would put the length. While a timer runs it shows the minutes left and can't be
+/// dragged.
 struct MinuteRuler: View {
     @Binding var value: Int
     let range: ClosedRange<Int>
     var isEnabled = true
+
+    /// The pointer's place on the ruler while it hovers, and whether a drag is under way.
+    @State private var hoverX: CGFloat?
+    @State private var isDragging = false
 
     var body: some View {
         GeometryReader { geo in
             let count = range.count
             let step = (geo.size.width - DS.Material.rulerMark) / CGFloat(max(count - 1, 1))
             let shown = min(max(value, range.lowerBound), range.upperBound)
+            let ghost = isEnabled && !isDragging ? hoverX.map { index(at: $0, step: step) } : nil
             Canvas { context, size in
                 for index in 0..<count {
                     let tick = CGRect(x: CGFloat(index) * step, y: 0, width: DS.Material.rulerTick, height: size.height)
                     let reached = range.lowerBound + index <= shown
                     context.fill(Path(tick), with: .color(reached ? DS.Color.dim : DS.Color.gaugeOff))
                 }
+                if let ghost, ghost != shown {
+                    let mark = CGRect(x: CGFloat(ghost - range.lowerBound) * step, y: 0,
+                                      width: DS.Material.rulerMark, height: size.height)
+                    context.fill(Path(roundedRect: mark, cornerRadius: DS.Material.rulerMark / 2),
+                                 with: .color(DS.Color.ghostMark))
+                }
                 let mark = CGRect(x: CGFloat(shown - range.lowerBound) * step, y: 0,
                                   width: DS.Material.rulerMark, height: size.height)
                 context.fill(Path(roundedRect: mark, cornerRadius: DS.Material.rulerMark / 2), with: .color(DS.Color.ink))
             }
             .contentShape(Rectangle())
-            .gesture(DragGesture(minimumDistance: 0).onChanged { drag in
-                let index = Int((drag.location.x / step).rounded())
-                value = min(max(range.lowerBound + index, range.lowerBound), range.upperBound)
-            }, isEnabled: isEnabled)
+            .onContinuousHover { phase in
+                switch phase {
+                case .active(let location): hoverX = location.x
+                case .ended: hoverX = nil
+                }
+            }
+            .gesture(DragGesture(minimumDistance: 0)
+                .onChanged { drag in
+                    isDragging = true
+                    value = index(at: drag.location.x, step: step)
+                }
+                .onEnded { drag in
+                    isDragging = false
+                    hoverX = drag.location.x
+                }, isEnabled: isEnabled)
         }
         .frame(height: DS.Material.rulerHeight)
         .accessibilityElement()
@@ -41,6 +64,12 @@ struct MinuteRuler: View {
             @unknown default: break
             }
         }
+    }
+
+    /// The minute under a point on the ruler, kept inside the range.
+    private func index(at x: CGFloat, step: CGFloat) -> Int {
+        let index = Int((x / step).rounded())
+        return min(max(range.lowerBound + index, range.lowerBound), range.upperBound)
     }
 }
 

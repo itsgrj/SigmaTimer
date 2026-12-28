@@ -18,6 +18,8 @@ struct MenuBarWindow: View {
     @State private var host = WindowHolder()
 
     private var isActive: Bool { model.phase != .idle }
+    /// Digits are on their way in and Return hasn't been pressed yet.
+    private var isTyping: Bool { model.phase == .idle && !typed.isEmpty }
 
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.base) {
@@ -50,6 +52,17 @@ struct MenuBarWindow: View {
                     .foregroundStyle(model.phase == .paused ? DS.Color.inkSecondary : DS.Color.ink)
                     .lineLimit(1)
                     .fixedSize()
+                    // While digits are being typed, a line under the time says the keys are
+                    // heard. It sits outside the layout, so the window never changes height.
+                    .overlay(alignment: .bottom) {
+                        if isTyping {
+                            Rectangle()
+                                .fill(DS.Color.ink)
+                                .frame(height: DS.Border.bar)
+                                .offset(y: DS.Space.tight)
+                                .accessibilityHidden(true)
+                        }
+                    }
             }
         }
         .padding(.horizontal, DS.Space.floatingPadX)

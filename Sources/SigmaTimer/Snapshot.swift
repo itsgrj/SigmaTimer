@@ -14,10 +14,11 @@ enum Snapshot {
             ("widget-paused", .still(.paused, minutes: 25, left: 9 * 60 + 5)),
             ("widget-done", .still(.done, minutes: 25, left: 0)),
             ("widget-hover", .still(.running, minutes: 5, left: 2 * 60 + 57)),
+            ("widget-done-hover", .still(.done, minutes: 25, left: 0)),
         ]
         for (name, model) in cards {
             let hover = HoverState()
-            hover.isInside = name == "widget-hover"
+            hover.isInside = name.hasSuffix("-hover")
             let card = TimerCard(model: model, hover: hover, onDrag: { _ in }, onClose: {})
                 .background(DS.Color.floatingGlass, in: RoundedRectangle(cornerRadius: DS.Radius.floating))
                 .overlay(RoundedRectangle(cornerRadius: DS.Radius.floating)

@@ -57,11 +57,11 @@ enum CarbonIconCache {
 
 // MARK: - Ground
 
-/// The main window's ground: the Death of Socrates in colour, scaled to fill, under a dark
+/// The window's ground: blue textured glass, scaled to fill, under a dark
 /// scrim so the glass surfaces read. Falls back to near-black if the file is missing.
 struct BackgroundImage: View {
     static let image: NSImage? = {
-        guard let url = Bundle.main.url(forResource: "background-colour", withExtension: "jpg") else { return nil }
+        guard let url = Bundle.main.url(forResource: "background", withExtension: "jpg") else { return nil }
         return NSImage(contentsOf: url)
     }()
 
@@ -73,7 +73,7 @@ struct BackgroundImage: View {
                     .scaledToFill()
                     .frame(width: geo.size.width, height: geo.size.height)
                     .clipped()
-                    .overlay(DS.Color.paintingScrim)
+                    .overlay(DS.Color.backgroundScrim)
             } else {
                 DS.Color.bg100
             }
@@ -434,38 +434,52 @@ struct AppButton: View {
                     CarbonIcon(name: trailingIcon, size: compact ? DS.Control.iconSizeSmall : DS.Control.iconSize)
                 }
             }
-            .foregroundStyle(labelColor)
             .padding(.horizontal, compact ? DS.Control.padXCompact : kind == .tertiary ? DS.Control.padXQuiet : DS.Control.padX)
             .frame(width: fixedWidth, height: compact ? DS.Control.heightCompact : DS.Control.height)
-            .background(fillColor, in: RoundedRectangle(cornerRadius: DS.Radius.control))
-            .overlay {
-                if kind == .secondary {
-                    RoundedRectangle(cornerRadius: DS.Radius.control)
-                        .strokeBorder(isHovering ? DS.Color.borderStrong : DS.Color.border, lineWidth: DS.Border.hairline)
-                }
-            }
-            .contentShape(RoundedRectangle(cornerRadius: DS.Radius.control))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(AppButtonStyle(kind: kind, isHovering: isHovering))
         .disabled(!isEnabled)
         .opacity(isEnabled ? 1 : DS.Border.disabledOpacity)
         .onHover { isHovering = $0 }
         .handCursor()
     }
+}
 
-    private var labelColor: Color {
+/// How an `AppButton` looks at rest, under the pointer, and held down. Held down is a step
+/// past hover, so a press reads even when the pointer was already on the button.
+private struct AppButtonStyle: ButtonStyle {
+    let kind: AppButton.Kind
+    let isHovering: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        let pressed = configuration.isPressed
+        configuration.label
+            .foregroundStyle(labelColor(pressed: pressed))
+            .background(fillColor(pressed: pressed), in: RoundedRectangle(cornerRadius: DS.Radius.control))
+            .overlay {
+                if kind == .secondary {
+                    RoundedRectangle(cornerRadius: DS.Radius.control)
+                        .strokeBorder(isHovering || pressed ? DS.Color.borderStrong : DS.Color.border,
+                                      lineWidth: DS.Border.hairline)
+                }
+            }
+            .contentShape(RoundedRectangle(cornerRadius: DS.Radius.control))
+            .animation(pressed ? DS.Motion.press : DS.Motion.release, value: pressed)
+    }
+
+    private func labelColor(pressed: Bool) -> Color {
         switch kind {
         case .inverted: DS.Color.inkOnInverted
         case .secondary: DS.Color.ink
-        case .tertiary: isHovering ? DS.Color.ink : DS.Color.inkSecondary
+        case .tertiary: isHovering || pressed ? DS.Color.ink : DS.Color.inkSecondary
         }
     }
 
-    private var fillColor: Color {
+    private func fillColor(pressed: Bool) -> Color {
         switch kind {
-        case .inverted: isHovering ? DS.Color.gray900 : DS.Color.gray1000
-        case .secondary: isHovering ? DS.Color.hoverFill : DS.Color.controlFill
-        case .tertiary: isHovering ? DS.Color.hoverFill : .clear
+        case .inverted: pressed ? DS.Color.invertedPressed : isHovering ? DS.Color.gray900 : DS.Color.gray1000
+        case .secondary: pressed ? DS.Color.selectedFill : isHovering ? DS.Color.hoverFill : DS.Color.controlFill
+        case .tertiary: pressed ? DS.Color.selectedFill : isHovering ? DS.Color.hoverFill : .clear
         }
     }
 }
