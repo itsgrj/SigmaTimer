@@ -37,7 +37,7 @@ your Mac.
 
 ## Set it and get back to work
 
-<img src="docs/readme/set.png" align="left" width="52%" alt="Sigma Timer's window open under the menu bar: a minute ruler, presets of 5, 10 and 25 minutes, a Start button and 25:00">
+<img src="docs/readme/set.png" align="left" width="52%" alt="Sigma Timer's window open under the menu bar: a minute ruler, presets of 5, 10 and 25 minutes, a Start button and 10:00">
 
 ### Drag, type or tap
 
@@ -79,7 +79,7 @@ it. Nothing blinks.
 <br clear="left">
 <br>
 
-<img src="docs/readme/settings.png" align="left" width="52%" alt="Sigma Timer's settings window over the painting: presets, the alarm sound and volume, the menu bar icon style, open at login and the shortcut">
+<img src="docs/readme/settings.png" align="left" width="52%" alt="Sigma Timer's settings window over a dithered painting of a lions' den: presets, the alarm sound and volume, the menu bar icon style, open at login and the shortcut">
 
 ### Everything on one page
 
@@ -146,7 +146,8 @@ Sigma Timer stands on these:
 - [IBM Carbon icons](https://github.com/carbon-design-system/carbon/tree/main/packages/icons)
   for the icons.
 - [SigmaFlow](https://github.com/itsgrj/SigmaFlow), whose design kit it is drawn in.
-- *The Death of Socrates* by Jacques-Louis David, 1787, behind the settings.
+- A painting of Daniel in the lions' den, dithered to one warm ink, behind the settings and
+  these pictures.
 
 <br>
 

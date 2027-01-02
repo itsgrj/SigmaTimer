@@ -37,7 +37,7 @@ app: build
 	@cp Resources/Info.plist "$(CONTENTS)/Info.plist"
 	@cp -R Resources/Fonts "$(CONTENTS)/Resources/Fonts"
 	@cp -R Resources/Icons "$(CONTENTS)/Resources/Icons"
-	@if [ -f Resources/background.jpg ]; then cp Resources/background.jpg "$(CONTENTS)/Resources/"; fi
+	@if [ -f Resources/background.png ]; then cp Resources/background.png "$(CONTENTS)/Resources/"; fi
 	@if [ -f Resources/AppIcon.icns ]; then cp Resources/AppIcon.icns "$(CONTENTS)/Resources/"; fi
 	@printf 'APPL????' > "$(CONTENTS)/PkgInfo"
 	@xattr -cr "$(BUNDLE)"

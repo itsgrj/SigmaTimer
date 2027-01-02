@@ -58,9 +58,9 @@ enum DS {
         static let gaugeOff = SwiftUI.Color.white.opacity(0.14)
         /// The ring of a radio mark that is not chosen.
         static let radioOff = SwiftUI.Color.white.opacity(0.35)
-        /// Laid over the blue glass background. Light, because the glass card over it already
-        /// darkens it; together they keep the blue visible and the ink readable.
-        static let backgroundScrim = SwiftUI.Color.black.opacity(0.20)
+        /// Laid over the background. None: the dither tops out at 50%, and the glass over it
+        /// darkens it further, so the lions stay visible and the ink readable.
+        static let backgroundScrim = SwiftUI.Color.clear
         /// Over the page while a question (delete?) is open, and the question's own card.
         static let questionVeil = SwiftUI.Color.black.opacity(0.55)
         static let questionFill = swatch(0x111111)

@@ -3,7 +3,7 @@ import SwiftUI
 
 /// The settings window, laid out like Onigiri's: one small window of groups, each a label
 /// over its controls, split by hairlines, with Open at login at the foot. Drawn in the
-/// SigmaFlow kit: the blue glass behind, glass over it, Geist Pixel, Carbon icons.
+/// SigmaFlow kit: the dithered lions' den behind, glass over it, Geist Pixel, Carbon icons.
 struct SettingsWindow: View {
     var body: some View {
         SettingsPage()

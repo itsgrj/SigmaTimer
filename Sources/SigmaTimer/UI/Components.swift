@@ -57,11 +57,11 @@ enum CarbonIconCache {
 
 // MARK: - Ground
 
-/// The window's ground: blue textured glass, scaled to fill, under a dark
-/// scrim so the glass surfaces read. Falls back to near-black if the file is missing.
+/// The window's ground: the lions' den, dithered to one warm ink and drawn pixel for pixel
+/// so the cells stay sharp. Falls back to near-black if the file is missing.
 struct BackgroundImage: View {
     static let image: NSImage? = {
-        guard let url = Bundle.main.url(forResource: "background", withExtension: "jpg") else { return nil }
+        guard let url = Bundle.main.url(forResource: "background", withExtension: "png") else { return nil }
         return NSImage(contentsOf: url)
     }()
 
@@ -70,6 +70,7 @@ struct BackgroundImage: View {
             if let image = Self.image {
                 Image(nsImage: image)
                     .resizable()
+                    .interpolation(.none)
                     .scaledToFill()
                     .frame(width: geo.size.width, height: geo.size.height)
                     .clipped()
