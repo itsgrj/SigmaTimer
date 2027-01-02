@@ -35,12 +35,18 @@ enum DS {
         static let controlFill = SwiftUI.Color.white.opacity(0.06)
         /// Hover on anything clickable.
         static let hoverFill = SwiftUI.Color.white.opacity(0.08)
-        /// The selected sidebar row, a hovered path part.
+        /// The selected sidebar row, a hovered path part, a button held down.
         static let selectedFill = SwiftUI.Color.white.opacity(0.10)
+        /// The inverted button held down: a step darker than its hover.
+        static let invertedPressed = gray600
+        /// The edge of the timer card while it is lit as one Clear target (time is up, pointer on it).
+        static let litEdge = SwiftUI.Color.white.opacity(0.32)
+        /// The ruler's ghost mark: where a press would put the length.
+        static let ghostMark = SwiftUI.Color.white.opacity(0.40)
 
-        /// Card surface over the painting.
+        /// Card surface over the background.
         static let glass = SwiftUI.Color(.sRGB, red: 10/255, green: 10/255, blue: 10/255, opacity: 0.72)
-        /// Sidebar over the painting (vibrancy in code, this colour laid over it).
+        /// Sidebar over the background (vibrancy in code, this colour laid over it).
         static let rail = SwiftUI.Color.black.opacity(0.55)
         /// A floating panel: real glass, with a blur behind it.
         static let floatingGlass = SwiftUI.Color(.sRGB, red: 16/255, green: 16/255, blue: 16/255, opacity: 0.62)
@@ -52,8 +58,9 @@ enum DS {
         static let gaugeOff = SwiftUI.Color.white.opacity(0.14)
         /// The ring of a radio mark that is not chosen.
         static let radioOff = SwiftUI.Color.white.opacity(0.35)
-        /// Laid over the painting so the surfaces read.
-        static let paintingScrim = SwiftUI.Color.black.opacity(0.58)
+        /// Laid over the background. None: the dither tops out at 50%, and the glass over it
+        /// darkens it further, so the lions stay visible and the ink readable.
+        static let backgroundScrim = SwiftUI.Color.clear
         /// Over the page while a question (delete?) is open, and the question's own card.
         static let questionVeil = SwiftUI.Color.black.opacity(0.55)
         static let questionFill = swatch(0x111111)

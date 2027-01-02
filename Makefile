@@ -19,10 +19,12 @@ all: app
 build:
 	swift build -c $(CONFIG) --scratch-path "$(SCRATCH)"
 
-## With only the Command Line Tools installed, Swift Testing sits off the default search path.
+## With only the Command Line Tools selected, Swift Testing sits off the default search path.
+## When Xcode is the selected toolchain it brings its own, and the two must not be mixed.
 TEST_FW := /Library/Developer/CommandLineTools/Library/Developer/Frameworks
 TEST_LIB := /Library/Developer/CommandLineTools/Library/Developer/usr/lib
-TEST_FLAGS := $(if $(wildcard $(TEST_FW)/Testing.framework),-Xswiftc -F -Xswiftc $(TEST_FW) -Xlinker -F -Xlinker $(TEST_FW) \
+USING_CLT := $(findstring CommandLineTools,$(shell xcode-select -p 2>/dev/null))
+TEST_FLAGS := $(if $(and $(USING_CLT),$(wildcard $(TEST_FW)/Testing.framework)),-Xswiftc -F -Xswiftc $(TEST_FW) -Xlinker -F -Xlinker $(TEST_FW) \
                 -Xlinker -rpath -Xlinker $(TEST_FW) -Xlinker -rpath -Xlinker $(TEST_LIB))
 
 test:
@@ -35,7 +37,7 @@ app: build
 	@cp Resources/Info.plist "$(CONTENTS)/Info.plist"
 	@cp -R Resources/Fonts "$(CONTENTS)/Resources/Fonts"
 	@cp -R Resources/Icons "$(CONTENTS)/Resources/Icons"
-	@if [ -f Resources/background-colour.jpg ]; then cp Resources/background-colour.jpg "$(CONTENTS)/Resources/"; fi
+	@if [ -f Resources/background.png ]; then cp Resources/background.png "$(CONTENTS)/Resources/"; fi
 	@if [ -f Resources/AppIcon.icns ]; then cp Resources/AppIcon.icns "$(CONTENTS)/Resources/"; fi
 	@printf 'APPL????' > "$(CONTENTS)/PkgInfo"
 	@xattr -cr "$(BUNDLE)"
